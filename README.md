@@ -127,12 +127,6 @@ python --version
 
 ### اجرای پروژه در ویندوز
 
-ابتدا فایل ZIP را استخراج کنید و وارد پوشه پروژه شوید:
-
-```bash
-cd house_price_numpy_web
-```
-
 محیط مجازی بسازید:
 
 ```bash
@@ -158,12 +152,6 @@ python app.py
 ```
 
 ### اجرای پروژه در Linux و macOS
-
-وارد پوشه پروژه شوید:
-
-```bash
-cd house_price_numpy_web
-```
 
 محیط مجازی بسازید:
 
