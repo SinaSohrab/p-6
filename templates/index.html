@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>سامانه پیش‌بینی قیمت مسکن</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+  <header class="hero">
+    <div class="container">
+      <span class="eyebrow">پروژه دانشگاهی • Python + NumPy</span>
+      <h1>سامانه پیش‌بینی قیمت مسکن</h1>
+      <p>مشخصات ملک را وارد کنید تا مدل رگرسیون خطی، قیمت تخمینی را محاسبه کند.</p>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="layout">
+      <div class="panel">
+        <h2>مشخصات ملک</h2>
+        <p class="muted">تمام فیلدها را با اطلاعات ملک موردنظر تکمیل کنید.</p>
+        {% if error %}<div class="alert error">{{ error }}</div>{% endif %}
+        <form method="post">
+          <div class="fields">
+            <label>متراژ (متر مربع)
+              <input type="number" name="area" min="20" max="500" step="1" value="{{ submitted.area if submitted else 100 }}" required>
+            </label>
+            <label>تعداد اتاق خواب
+              <input type="number" name="rooms" min="1" max="10" value="{{ submitted.rooms if submitted else 2 }}" required>
+            </label>
+            <label>سن ساختمان (سال)
+              <input type="number" name="age" min="0" max="100" value="{{ submitted.age if submitted else 5 }}" required>
+            </label>
+            <label>طبقه
+              <input type="number" name="floor" min="0" max="100" value="{{ submitted.floor if submitted else 2 }}" required>
+            </label>
+            <label class="wide">موقعیت مکانی
+              <select name="location" required>
+                {% for loc in locations %}
+                  <option value="{{ loc }}" {% if submitted and submitted.location == loc %}selected{% endif %}>{{ loc }}</option>
+                {% endfor %}
+              </select>
+            </label>
+          </div>
+          <button type="submit">محاسبه قیمت تقریبی</button>
+        </form>
+
+        {% if prediction is not none %}
+        <div class="result">
+          <span>قیمت تخمینی ملک</span>
+          <strong>{{ "{:,.1f}".format(prediction) }}</strong>
+          <small>میلیون تومان (بر اساس داده‌های نمونه پروژه)</small>
+        </div>
+        {% endif %}
+      </div>
+
+      <aside class="panel side">
+        <h2>عملکرد مدل</h2>
+        <p class="muted">ارزیابی روی داده‌هایی که در آموزش استفاده نشده‌اند.</p>
+        <div class="metric"><span>میانگین قدر مطلق خطا (MAE)</span><b>{{ metrics.mae }}</b></div>
+        <div class="metric"><span>ریشه میانگین مربعات خطا (RMSE)</span><b>{{ metrics.rmse }}</b></div>
+        <div class="metric"><span>ضریب تعیین (R²)</span><b>{{ metrics.r2 }}</b></div>
+        <div class="metric"><span>تعداد داده آموزش</span><b>{{ metrics.train_count }}</b></div>
+        <div class="metric"><span>تعداد داده آزمون</span><b>{{ metrics.test_count }}</b></div>
+        <div class="note">
+          <b>نکته:</b> مقدار R² هرچه به ۱ نزدیک‌تر باشد، مدل بخش بیشتری از تغییرات قیمت را توضیح می‌دهد. MAE و RMSE هرچه کمتر باشند بهتر است.
+        </div>
+      </aside>
+    </section>
+
+    <section class="panel explanation">
+      <h2>مدل چگونه کار می‌کند؟</h2>
+      <div class="steps">
+        <div><b>۱. دریافت داده</b><p>اطلاعات ملک از فرم دریافت می‌شود.</p></div>
+        <div><b>۲. آماده‌سازی</b><p>ویژگی‌های عددی استاندارد و موقعیت مکانی کدگذاری می‌شود.</p></div>
+        <div><b>۳. پیش‌بینی</b><p>ضرایب مدل با NumPy آموزش داده شده و قیمت محاسبه می‌شود.</p></div>
+      </div>
+      <div class="chart-wrap">
+        <h3>مقایسه قیمت واقعی و پیش‌بینی‌شده</h3>
+        <img src="{{ url_for('static', filename='model_performance.png') }}" alt="نمودار مقایسه قیمت واقعی و پیش‌بینی‌شده">
+        <p class="muted">هرچه نقاط به خط مورب نزدیک‌تر باشند، پیش‌بینی مدل به مقادیر واقعی آزمون نزدیک‌تر است.</p>
+      </div>
+      </section>
+  </main>
+  <footer>پیاده‌سازی آموزشی با Python، Flask و NumPy</footer>
+</body>
+</html>
